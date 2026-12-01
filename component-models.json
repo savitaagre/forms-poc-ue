@@ -4982,5 +4982,15 @@
         "valueType": "string"
       }
     ]
+  },
+  {
+    "id": "ue-content",
+    "fields": [
+      {
+        "component": "aem-content",
+        "name": "reference",
+        "label": "UE page"
+      }
+    ]
   }
 ]
