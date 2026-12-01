@@ -51,6 +51,7 @@ export async function loadFragment(path) {
   return null;
 }
 
+<<<<<<< HEAD
 export default async function decorate(block) {
   const link = block.querySelector('a');
   const path = link ? link.getAttribute('href') : block.textContent.trim();
@@ -70,6 +71,14 @@ export default async function decorate(block) {
 >>>>>>> f2560b1 (Initial commit)
 =======
   if (!fragment) return;
+=======
+/**
+ * Puts the sections of a loaded page into the page that holds the block.
+ * @param {HTMLElement} block The block that asked for the content
+ * @param {HTMLElement} fragment The loaded page's main element (from loadFragment)
+ */
+export function placeSections(block, fragment) {
+>>>>>>> a637570 (Add ue-content block to show a UE-authored page inside another page)
   const [first, ...rest] = fragment.querySelectorAll(':scope .section');
   if (!first) return;
 
@@ -89,4 +98,11 @@ export default async function decorate(block) {
   // any further fragment sections follow the section that holds the block
   if (host) host.after(...rest);
 >>>>>>> d94b2b4 (Fragment block: include every section of the loaded page)
+}
+
+export default async function decorate(block) {
+  const link = block.querySelector('a');
+  const path = link ? link.getAttribute('href') : block.textContent.trim();
+  const fragment = await loadFragment(path);
+  if (fragment) placeSections(block, fragment);
 }
