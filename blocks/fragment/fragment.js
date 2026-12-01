@@ -43,11 +43,12 @@ export async function loadFragment(path) {
   return null;
 }
 
-export default async function decorate(block) {
-  const link = block.querySelector('a');
-  const path = link ? link.getAttribute('href') : block.textContent.trim();
-  const fragment = await loadFragment(path);
-  if (!fragment) return;
+/**
+ * Puts the sections of a loaded page into the page that holds the block.
+ * @param {HTMLElement} block The block that asked for the content
+ * @param {HTMLElement} fragment The loaded page's main element (from loadFragment)
+ */
+export function placeSections(block, fragment) {
   const [first, ...rest] = fragment.querySelectorAll(':scope .section');
   if (!first) return;
 
@@ -66,4 +67,11 @@ export default async function decorate(block) {
   block.replaceChildren(...first.childNodes);
   // any further fragment sections follow the section that holds the block
   if (host) host.after(...rest);
+}
+
+export default async function decorate(block) {
+  const link = block.querySelector('a');
+  const path = link ? link.getAttribute('href') : block.textContent.trim();
+  const fragment = await loadFragment(path);
+  if (fragment) placeSections(block, fragment);
 }

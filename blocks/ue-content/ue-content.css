@@ -1,0 +1,4 @@
+/* the block is replaced by the sections of the UE page it loads; nothing to style itself */
+.ue-content {
+  display: block;
+}
