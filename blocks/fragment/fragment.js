@@ -47,12 +47,23 @@ export default async function decorate(block) {
   const link = block.querySelector('a');
   const path = link ? link.getAttribute('href') : block.textContent.trim();
   const fragment = await loadFragment(path);
-  if (fragment) {
-    const fragmentSection = fragment.querySelector(':scope .section');
-    if (fragmentSection) {
-      block.classList.add(...fragmentSection.classList);
-      block.classList.remove('section');
-      block.replaceChildren(...fragmentSection.childNodes);
-    }
+  if (!fragment) return;
+  const [first, ...rest] = fragment.querySelectorAll(':scope .section');
+  if (!first) return;
+
+  // a fragment that is the only content of its section, and has several sections of its
+  // own, replaces that section, so each fragment section keeps its layout and style
+  const host = block.closest('.section');
+  const wrappers = host ? host.querySelectorAll(':scope > div') : [];
+  const onlyContent = wrappers.length === 1 && wrappers[0].children.length === 1;
+  if (rest.length && onlyContent) {
+    host.replaceWith(first, ...rest);
+    return;
   }
+
+  block.classList.add(...first.classList);
+  block.classList.remove('section');
+  block.replaceChildren(...first.childNodes);
+  // any further fragment sections follow the section that holds the block
+  if (host) host.after(...rest);
 }
